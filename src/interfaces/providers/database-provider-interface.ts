@@ -1,5 +1,5 @@
-import { createUserDTO } from '../../dto/create-user-dto';
+import { User } from '../../models/user';
 
 export interface DatabaseProviderInterface {
-    create(user: createUserDTO): Promise<void>;
+    create(user: User): Promise<void>;
 }

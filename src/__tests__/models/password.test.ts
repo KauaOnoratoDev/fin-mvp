@@ -1,21 +1,27 @@
 import { Password } from '../../models/password';
-import { HashProvider } from '../../providers/hash-provider';
-
-jest.mock('../../providers/hash-provider');
 
 describe('Password', () => {
-    it('should hash password when calling send', async () => {
-        const hashMock = jest.fn().mockResolvedValue('hashed');
+    it('deve aceitar uma senha válida', () => {
+        const password = new Password('123456Aa@');
 
-        (HashProvider as jest.Mock).mockImplementation(() => ({
-            hash: hashMock,
-        }));
+        expect(password.value()).toBe('123456Aa@');
+    });
 
-        const password = new Password('123456');
+    it('deve rejeitar senha sem maiúscula', () => {
+        expect(() => {
+            new Password('123456aa@');
+        }).toThrow();
+    });
 
-        const result = await password.value();
+    it('deve rejeitar senha sem número', () => {
+        expect(() => {
+            new Password('abcdefAa@');
+        }).toThrow();
+    });
 
-        expect(hashMock).toHaveBeenCalledWith('123456');
-        expect(result).toBe('hashed');
+    it('deve rejeitar senha sem caractere especial', () => {
+        expect(() => {
+            new Password('123456Aa');
+        }).toThrow();
     });
 });

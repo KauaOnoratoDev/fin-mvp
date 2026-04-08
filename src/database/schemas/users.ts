@@ -7,11 +7,9 @@ export const users = pgTable('users', {
 
     email: text('email').notNull().unique(),
 
-    hash_password: text('password_hash').notNull(),
+    password_hash: text('password_hash').notNull(),
 
     currency: varchar('currency', { length: 3 }).notNull().default('BRL'),
 
-    createdAt: timestamp('created_at', { withTimezone: true })
-        .defaultNow()
-        .notNull(),
+    created_at: timestamp('created_at', { withTimezone: true }).notNull(),
 });
