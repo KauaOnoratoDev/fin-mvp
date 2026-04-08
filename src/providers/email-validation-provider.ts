@@ -4,12 +4,12 @@ import { ValidationProviderInterface } from '../interfaces/providers/validation-
 
 export class EmailValidation implements ValidationProviderInterface {
     public validate(email: string): string {
-        const validadeEmail = z.email().safeParse(email);
+        const result = z.email().safeParse(email);
 
-        if (!validadeEmail.success) {
-            throw new ValidationError('Email deve ser válido');
+        if (!result.success) {
+            throw new ValidationError(result.error.message);
         }
 
-        return validadeEmail.data;
+        return result.data;
     }
 }

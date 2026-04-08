@@ -6,14 +6,12 @@ export class CurrencyValidationProvider implements ValidationProviderInterface {
     public validate(currency: string): string {
         const currencySchema = z.enum(['BRL', 'USD', 'EUR']);
 
-        const validateCurrency = currencySchema.safeParse(
-            currency.toUpperCase(),
-        );
+        const result = currencySchema.safeParse(currency.toUpperCase());
 
-        if (!validateCurrency.success) {
-            throw new ValidationError('Moeda deve ser válida. [BRL, USD, EUR]');
+        if (!result.success) {
+            throw new ValidationError(result.error.message);
         }
 
-        return validateCurrency.data;
+        return result.data;
     }
 }

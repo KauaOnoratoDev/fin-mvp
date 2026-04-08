@@ -10,14 +10,12 @@ export class NameValidationProvider implements ValidationProviderInterface {
             .max(100, 'Nome muito longo')
             .regex(/^[A-Za-zÀ-ÿ\s]+$/);
 
-        const validateName = nameSchema.safeParse(name);
+        const result = nameSchema.safeParse(name);
 
-        if (!validateName.success) {
-            throw new ValidationError(
-                'Nome deve conter apenas letras e espaços',
-            );
+        if (!result.success) {
+            throw new ValidationError(result.error.message);
         }
 
-        return validateName.data;
+        return result.data;
     }
 }
