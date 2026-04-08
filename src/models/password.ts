@@ -1,20 +1,18 @@
-import { HashProvider } from '../providers/hash-provider';
+import { PasswordValidationProvider } from '../providers/password-validation-provider';
 
 export class Password {
-    private hash_password: string;
-    private hashProvider: HashProvider;
+    private passwordValidationProvider: PasswordValidationProvider;
 
     constructor(private password: string) {
-        this.hashProvider = new HashProvider();
-        this.hash_password = '';
+        this.passwordValidationProvider = new PasswordValidationProvider();
+        this.validate(password);
     }
 
-    public async value(): Promise<string> {
-        await this.hash(this.password);
-        return this.hash_password;
+    public value(): string {
+        return this.password;
     }
 
-    private async hash(password: string): Promise<void> {
-        this.hash_password = await this.hashProvider.hash(password);
+    private validate(password: string) {
+        this.password = this.passwordValidationProvider.validate(password);
     }
 }
