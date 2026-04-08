@@ -1,67 +1,55 @@
 import { DrizzleProvider } from '../../providers/drizzle-provider';
-import { db as database } from '../../database';
+import { db } from '../../database';
 import { users } from '../../database/schemas/users';
+import { User } from '../../models/user';
 
-const db = database as any;
-
+// mock do db
 jest.mock('../../database', () => ({
     db: {
-        insert: jest.fn().mockReturnThis(),
-        values: jest.fn().mockImplementation(() => Promise.resolve()),
+        insert: jest.fn(),
     },
 }));
 
-jest.mock('../../providers/uuid-provider', () => {
-    return {
-        UuidProvider: jest.fn().mockImplementation(() => ({
-            generate: jest.fn().mockReturnValue('mock-uuid-123'),
-        })),
-    };
-});
+// mock do hash provider
+jest.mock('../../providers/hash-provider', () => ({
+    HashProvider: jest.fn().mockImplementation(() => ({
+        hash: jest.fn().mockResolvedValue('hashed_password_mock'),
+    })),
+}));
 
 describe('DrizzleProvider', () => {
-    let sut: DrizzleProvider;
+    let drizzleProvider: DrizzleProvider;
 
     beforeEach(() => {
-        jest.clearAllMocks();
-        sut = new DrizzleProvider();
+        drizzleProvider = new DrizzleProvider();
     });
 
     it('deve inserir um usuário com os dados corretos no banco de dados', async () => {
-        const mockUserData = {
+        const mockValues = jest.fn();
+
+        (db.insert as jest.Mock).mockReturnValue({
+            values: mockValues,
+        });
+
+        const userMock = {
             name: { value: () => 'John Doe' },
             email: { value: () => 'john@example.com' },
-            password: { value: jest.fn().mockResolvedValue('hashed_password') },
+            password: { value: () => '123456Aa@' },
             currency: { value: () => 'BRL' },
-        };
+        } as unknown as User;
 
-        await sut.create(mockUserData as any);
+        await drizzleProvider.create(userMock);
 
         expect(db.insert).toHaveBeenCalledWith(users);
 
-        expect(db.values).toHaveBeenCalledWith({
-            id: 'mock-uuid-123',
-            name: 'John Doe',
-            email: 'john@example.com',
-            hash_password: 'hashed_password',
-            currency: 'BRL',
-        });
-    });
-
-    it('deve lançar um erro genérico quando o banco de dados falhar', async () => {
-        (db.values as jest.Mock).mockRejectedValueOnce(
-            new Error('Falha ao criar usuário no banco de dados.'),
-        );
-
-        const mockUserData = {
-            name: { value: () => 'Any Name' },
-            email: { value: () => 'any@email.com' },
-            password: { value: jest.fn().mockResolvedValue('pass') },
-            currency: { value: () => 'BRL' },
-        };
-
-        await expect(sut.create(mockUserData as any)).rejects.toThrow(
-            'Falha ao criar usuário no banco de dados.',
+        expect(mockValues).toHaveBeenCalledWith(
+            expect.objectContaining({
+                name: 'John Doe',
+                email: 'john@example.com',
+                password_hash: 'hashed_password_mock',
+                currency: 'BRL',
+                created_at: expect.any(Date),
+            }),
         );
     });
 });

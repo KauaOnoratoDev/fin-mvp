@@ -1,28 +1,32 @@
 import { db } from '../database';
 import { users } from '../database/schemas/users';
-import { createUserDTO } from '../dto/create-user-dto';
 import { DatabaseProviderInterface } from '../interfaces/providers/database-provider-interface';
-import { UuidProvider } from './uuid-provider';
+import { User } from '../models/user';
+import { HashProvider } from './hash-provider';
 
 export class DrizzleProvider implements DatabaseProviderInterface {
-    private uuidProvider: UuidProvider;
+    private hashProvider: HashProvider;
 
     constructor() {
-        this.uuidProvider = new UuidProvider();
+        this.hashProvider = new HashProvider();
     }
-    async create(userData: createUserDTO): Promise<void> {
-        const id = this.uuidProvider.generate();
-        const name = userData.name.value();
-        const email = userData.email.value();
-        const hash_password = await userData.password.value();
-        const currency = userData.currency.value();
+    async create(user: User): Promise<void> {
+        const id = user.id;
+        const name = user.name.value();
+        const email = user.email.value();
+        const password_hash = await this.hashProvider.hash(
+            user.password.value(),
+        );
+        const currency = user.currency.value();
+        const created_at = new Date();
 
         await db.insert(users).values({
             id,
             name,
             email,
-            hash_password,
+            password_hash,
             currency,
+            created_at,
         });
     }
 }
