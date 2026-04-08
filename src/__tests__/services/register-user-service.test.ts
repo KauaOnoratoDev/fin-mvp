@@ -1,30 +1,43 @@
 import { RegisterUserService } from '../../services/register-user-service';
 import { UsersRepository } from '../../repositories/users-repository';
-import { createUserDTO } from '../../dto/create-user-dto';
+import { User } from '../../models/user';
+
+jest.mock('../../models/user');
 
 describe('RegisterUserService', () => {
-    let usersRepository: jest.Mocked<UsersRepository>;
+    let usersRepositoryMock: jest.Mocked<UsersRepository>;
     let service: RegisterUserService;
 
     beforeEach(() => {
-        usersRepository = {
+        usersRepositoryMock = {
             register: jest.fn(),
         } as unknown as jest.Mocked<UsersRepository>;
 
-        service = new RegisterUserService(usersRepository);
+        service = new RegisterUserService(usersRepositoryMock);
     });
 
-    it('should call usersRepository.register with correct data', () => {
-        const user: createUserDTO = {
-            name: { value: 'John Doe' } as any,
-            email: { value: 'john@example.com' } as any,
-            password: { value: '123456' } as any,
-            currency: { value: 'USD' } as any,
+    it('deve criar um usuário e chamar o repository', async () => {
+        const userDto = {
+            name: 'John Doe',
+            email: 'john@example.com',
+            password: '123456Aa@',
+            currency: 'BRL',
         };
 
-        service.execute(user);
+        await service.execute(userDto);
 
-        expect(usersRepository.register).toHaveBeenCalledTimes(1);
-        expect(usersRepository.register).toHaveBeenCalledWith(user);
+        // verifica se criou o User corretamente
+        expect(User).toHaveBeenCalledWith(
+            userDto.name,
+            userDto.email,
+            userDto.password,
+            userDto.currency,
+        );
+
+        // pega a instância criada
+        const userInstance = (User as jest.Mock).mock.instances[0];
+
+        // verifica se chamou o repository com o user
+        expect(usersRepositoryMock.register).toHaveBeenCalledWith(userInstance);
     });
 });
